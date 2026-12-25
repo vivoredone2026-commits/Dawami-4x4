@@ -1,0 +1,43 @@
+
+name: Build Dawami 4x4 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Dawami4x4-Android-Project.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -q Dawami4x4-Android-Project.zip -d extracted
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          cd extracted/Dawami4x4-Android
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dawami-4x4-APK
+          path: extracted/Dawami4x4-Android/app/build/outputs/apk/debug/app-debug.apk
